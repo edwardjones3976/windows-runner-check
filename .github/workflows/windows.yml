@@ -1,0 +1,60 @@
+name: Windows runner check
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  windows-1:
+    name: Windows slot 1
+    if: github.repository == 'edwardjones3976/windows-runner-check' && github.actor == 'edwardjones3976' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, "blackbox-shared-windows-1-${{ github.run_id }}-${{ github.run_attempt }}"]
+    timeout-minutes: 3
+    steps:
+      - name: Check native Windows and write a result
+        shell: cmd
+        run: |
+          @echo off
+          if /i not "%RUNNER_OS%"=="Windows" exit /b 1
+          ver | "%SystemRoot%\System32\findstr.exe" /i /c:"Windows" >nul || exit /b 2
+          set /a "answer=6*7" >nul
+          if not "%answer%"=="42" exit /b 3
+          > "slot-1.txt" echo windows-1-%GITHUB_RUN_ID%-%GITHUB_RUN_ATTEMPT%-%answer%
+          if not exist "slot-1.txt" exit /b 4
+      - name: Verify the result in a second process and clean up
+        shell: cmd
+        run: |
+          @echo off
+          set "observed="
+          set /p observed=<"slot-1.txt"
+          if not "%observed%"=="windows-1-%GITHUB_RUN_ID%-%GITHUB_RUN_ATTEMPT%-42" exit /b 5
+          del /q "slot-1.txt"
+          if exist "slot-1.txt" exit /b 6
+          echo PASS %observed%
+
+  windows-2:
+    name: Windows slot 2
+    if: github.repository == 'edwardjones3976/windows-runner-check' && github.actor == 'edwardjones3976' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, "blackbox-shared-windows-2-${{ github.run_id }}-${{ github.run_attempt }}"]
+    timeout-minutes: 3
+    steps:
+      - name: Check native Windows and write a result
+        shell: cmd
+        run: |
+          @echo off
+          if /i not "%RUNNER_OS%"=="Windows" exit /b 1
+          ver | "%SystemRoot%\System32\findstr.exe" /i /c:"Windows" >nul || exit /b 2
+          set /a "answer=6*7" >nul
+          if not "%answer%"=="42" exit /b 3
+          > "slot-2.txt" echo windows-2-%GITHUB_RUN_ID%-%GITHUB_RUN_ATTEMPT%-%answer%
+          if not exist "slot-2.txt" exit /b 4
+      - name: Verify the result in a second process and clean up
+        shell: cmd
+        run: |
+          @echo off
+          set "observed="
+          set /p observed=<"slot-2.txt"
+          if not "%observed%"=="windows-2-%GITHUB_RUN_ID%-%GITHUB_RUN_ATTEMPT%-42" exit /b 5
+          del /q "slot-2.txt"
+          if exist "slot-2.txt" exit /b 6
+          echo PASS %observed%
